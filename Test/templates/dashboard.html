@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - CollabStudy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg fixed w-full top-0 z-50">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-graduation-cap text-blue-600 text-2xl"></i>
+                    <span class="text-xl font-bold text-gray-800">CollabStudy</span>
+                </div>
+                
+                <!-- Desktop Navigation -->
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="/" class="text-gray-600 hover:text-blue-600 transition-colors">Home</a>
+                    <a href="#ai-assistant" class="text-gray-600 hover:text-blue-600 transition-colors">AI Assistant</a>
+                    <a href="#study-groups" class="text-gray-600 hover:text-blue-600 transition-colors">Study Groups</a>
+                    <a href="#ai-matches" class="text-gray-600 hover:text-blue-600 transition-colors">AI Matches</a>
+                    <a href="#profile" class="text-gray-600 hover:text-blue-600 transition-colors">Profile</a>
+                    <div class="flex items-center space-x-4">
+                        <span class="text-gray-700">Welcome, <span id="user-name" class="font-semibold text-blue-600">User</span>!</span>
+                        <button onclick="logout()" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors">Logout</button>
+                    </div>
+                </div>
+                
+                <!-- Mobile menu button -->
+                <div class="md:hidden">
+                    <button id="mobile-menu-button" class="text-gray-600 hover:text-blue-600">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Mobile Navigation -->
+            <div id="mobile-menu" class="md:hidden hidden mt-4 pb-4">
+                <div class="flex flex-col space-y-4">
+                    <a href="/" class="text-gray-600 hover:text-blue-600 transition-colors">Home</a>
+                    <a href="#study-groups" class="text-gray-600 hover:text-blue-600 transition-colors">Study Groups</a>
+                    <a href="#chat" class="text-gray-600 hover:text-blue-600 transition-colors">Chat</a>
+                    <a href="#profile" class="text-gray-600 hover:text-blue-600 transition-colors">Profile</a>
+                    <div class="border-t pt-4">
+                        <span class="text-gray-700">Welcome, <span id="mobile-user-name" class="font-semibold text-blue-600">User</span>!</span>
+                        <button onclick="logout()" class="w-full mt-2 bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors">Logout</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard Header -->
+    <section class="pt-24 pb-8 bg-gradient-to-r from-blue-600 to-purple-600 text-white">
+        <div class="container mx-auto px-6">
+            <!-- Welcome Message (disappears after 3 seconds) -->
+            <div id="welcome-message" class="transition-opacity duration-1000">
+                <h1 class="text-4xl font-bold mb-4">Welcome to Your Dashboard</h1>
+                <p class="text-xl opacity-90">Manage your study groups, chat with peers, and track your progress</p>
+            </div>
+            
+            <!-- Profile Summary (appears after welcome message) -->
+            <div id="profile-summary" class="hidden transition-opacity duration-1000">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="text-4xl font-bold mb-2" id="header-name">User Name</h1>
+                        <p class="text-xl opacity-90" id="header-email">user@email.com</p>
+                    </div>
+                    <div class="text-right">
+                        <div class="bg-white bg-opacity-20 rounded-lg p-4 backdrop-blur-sm">
+                            <div class="flex items-center space-x-4 text-sm">
+                                <div class="text-center">
+                                    <div class="font-semibold" id="header-grade">Grade</div>
+                                    <div class="opacity-75" id="header-grade-value">Not set</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="font-semibold" id="header-personality">Personality</div>
+                                    <div class="opacity-75" id="header-personality-value">Not set</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="font-semibold" id="header-learning">Learning</div>
+                                    <div class="opacity-75" id="header-learning-value">Not set</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quick Stats -->
+    <section class="py-8 bg-white">
+        <div class="container mx-auto px-6">
+            <div class="grid md:grid-cols-4 gap-6">
+                <div class="bg-blue-50 p-6 rounded-lg border border-blue-200">
+                    <div class="flex items-center">
+                        <div class="bg-blue-600 text-white p-3 rounded-lg">
+                            <i class="fas fa-users text-xl"></i>
+                        </div>
+                        <div class="ml-4">
+                            <h3 class="text-2xl font-bold text-gray-800" id="groups-count">0</h3>
+                            <p class="text-gray-600">Study Groups</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-green-50 p-6 rounded-lg border border-green-200">
+                    <div class="flex items-center">
+                        <div class="bg-green-600 text-white p-3 rounded-lg">
+                            <i class="fas fa-comments text-xl"></i>
+                        </div>
+                        <div class="ml-4">
+                            <h3 class="text-2xl font-bold text-gray-800" id="messages-count">0</h3>
+                            <p class="text-gray-600">Messages</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-purple-50 p-6 rounded-lg border border-purple-200">
+                    <div class="flex items-center">
+                        <div class="bg-purple-600 text-white p-3 rounded-lg">
+                            <i class="fas fa-clock text-xl"></i>
+                        </div>
+                        <div class="ml-4">
+                            <h3 class="text-2xl font-bold text-gray-800" id="study-hours">0</h3>
+                            <p class="text-gray-600">Study Hours</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-orange-50 p-6 rounded-lg border border-orange-200">
+                    <div class="flex items-center">
+                        <div class="bg-orange-600 text-white p-3 rounded-lg">
+                            <i class="fas fa-trophy text-xl"></i>
+                        </div>
+                        <div class="ml-4">
+                            <h3 class="text-2xl font-bold text-gray-800" id="achievements">0</h3>
+                            <p class="text-gray-600">Achievements</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Study Groups Section -->
+    <section id="study-groups" class="py-12 bg-gray-50">
+        <div class="container mx-auto px-6">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-3xl font-bold text-gray-800">Your Study Groups</h2>
+                <button onclick="showCreateGroupModal()" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                    <i class="fas fa-plus mr-2"></i>Create Group
+                </button>
+            </div>
+            
+            <div id="groups-container" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Groups will be populated by JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Chat Section -->
+    <section id="chat" class="py-12 bg-white">
+        <div class="container mx-auto px-6">
+            <h2 class="text-3xl font-bold text-gray-800 mb-8">Study Group Chat</h2>
+            <div class="max-w-4xl mx-auto bg-white rounded-lg shadow-lg border">
+                <div class="bg-gray-50 px-6 py-4 border-b">
+                    <h3 class="text-lg font-semibold text-gray-800">Select a Study Group to Start Chatting</h3>
+                </div>
+                <div class="p-6">
+                    <div id="chat-messages" class="h-96 overflow-y-auto mb-4 p-4 bg-gray-50 rounded border">
+                        <div class="text-center text-gray-500">Choose a study group to start chatting!</div>
+                    </div>
+                    <div class="flex gap-2">
+                        <input type="text" id="chat-input" placeholder="Type your message..." class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <button onclick="sendGroupMessage()" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors">Send</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI Study Assistant Section -->
+    <section id="ai-assistant" class="py-16 bg-gradient-to-r from-blue-50 to-purple-50">
+        <div class="container mx-auto px-6">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">AI Study Assistant</h2>
+                <p class="text-gray-600 text-lg">Get instant help with your studies, homework, and learning questions!</p>
+            </div>
+            
+            <div class="max-w-4xl mx-auto bg-white rounded-lg shadow-lg overflow-hidden">
+                <div class="bg-gradient-to-r from-blue-600 to-purple-600 text-white p-6">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-white bg-opacity-20 rounded-full flex items-center justify-center mr-4">
+                            <i class="fas fa-robot text-2xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold">Study Buddy AI</h3>
+                            <p class="text-blue-100">Ask me anything about math, science, programming, or study strategies!</p>
+                            <p class="text-blue-200 text-sm mt-1">✨ Enhanced with smart subject detection & grade-level responses</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="p-6">
+                    <div id="ai-chat-messages" class="h-96 overflow-y-auto mb-4 p-4 bg-gray-50 rounded-lg border">
+                        <div class="text-center text-gray-500">
+                            <i class="fas fa-comments text-2xl mb-2"></i>
+                            <p>Start a conversation with your AI study assistant!</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex gap-2">
+                        <input type="text" id="ai-chat-input" placeholder="Ask me about math, science, programming, or study tips..." class="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <button onclick="sendAIMessage()" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors">
+                            <i class="fas fa-paper-plane mr-2"></i>Send
+                        </button>
+                    </div>
+                    
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        <button onclick="askAIQuestion('Help me with algebra')" class="bg-gray-100 text-gray-700 px-3 py-1 rounded-full text-sm hover:bg-gray-200 transition-colors">
+                            Math Help
+                        </button>
+                        <button onclick="askAIQuestion('Explain physics concepts')" class="bg-gray-100 text-gray-700 px-3 py-1 rounded-full text-sm hover:bg-gray-200 transition-colors">
+                            Science Help
+                        </button>
+                        <button onclick="askAIQuestion('Programming tips')" class="bg-gray-100 text-gray-700 px-3 py-1 rounded-full text-sm hover:bg-gray-200 transition-colors">
+                            Programming
+                        </button>
+                        <button onclick="askAIQuestion('Study strategies')" class="bg-gray-100 text-gray-700 px-3 py-1 rounded-full text-sm hover:bg-gray-200 transition-colors">
+                            Study Tips
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI Matches Section -->
+    <section id="ai-matches" class="py-12 bg-white">
+        <div class="container mx-auto px-6">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-3xl font-bold text-gray-800">AI Study Partners</h2>
+                <button onclick="loadAIMatches()" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition-colors">
+                    <i class="fas fa-magic mr-2"></i>Find Matches
+                </button>
+            </div>
+            
+            <div id="ai-matches-container" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="col-span-full text-center py-8">
+                    <i class="fas fa-users text-4xl text-gray-300 mb-4"></i>
+                    <p class="text-gray-500 text-lg">Click "Find Matches" to discover study partners based on your preferences!</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Profile Section -->
+    <section id="profile" class="py-12 bg-gray-50">
+        <div class="container mx-auto px-6">
+            <h2 class="text-3xl font-bold text-gray-800 mb-8">Your Profile</h2>
+            <div class="max-w-2xl mx-auto bg-white rounded-lg shadow-lg p-8">
+                <div class="text-center mb-8">
+                    <div class="w-24 h-24 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-user text-white text-3xl"></i>
+                    </div>
+                    <h3 id="profile-name" class="text-2xl font-bold text-gray-800">User Name</h3>
+                    <p id="profile-email" class="text-gray-600">user@email.com</p>
+                </div>
+                
+                <!-- Profile Information -->
+                <div class="space-y-4 mb-8">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Username</label>
+                        <input type="text" id="profile-username" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                        <input type="text" id="profile-fullname" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                    
+
+                    
+                    <button onclick="updateProfile()" class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition-colors">Update Profile</button>
+                </div>
+
+                <!-- Onboarding Information Display -->
+                <div class="border-t pt-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h4 class="text-lg font-semibold text-gray-800">Your Study Preferences</h4>
+                        <button onclick="showEditPreferencesModal()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                            <i class="fas fa-edit mr-2"></i>Edit Preferences
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                            <div class="flex items-center mb-2">
+                                <i class="fas fa-graduation-cap text-blue-600 mr-2"></i>
+                                <span class="font-medium text-gray-700">Grade Level</span>
+                            </div>
+                            <p id="profile-grade" class="text-gray-800">Not set</p>
+                        </div>
+                        
+                        <div class="bg-green-50 p-4 rounded-lg">
+                            <div class="flex items-center mb-2">
+                                <i class="fas fa-user text-green-600 mr-2"></i>
+                                <span class="font-medium text-gray-700">Personality Type</span>
+                            </div>
+                            <p id="profile-personality" class="text-gray-800">Not set</p>
+                        </div>
+                        
+                        <div class="bg-purple-50 p-4 rounded-lg">
+                            <div class="flex items-center mb-2">
+                                <i class="fas fa-brain text-purple-600 mr-2"></i>
+                                <span class="font-medium text-gray-700">Learning Style</span>
+                            </div>
+                            <p id="profile-learning" class="text-gray-800">Not set</p>
+                        </div>
+                        
+                        <div class="bg-orange-50 p-4 rounded-lg">
+                            <div class="flex items-center mb-2">
+                                <i class="fas fa-book text-orange-600 mr-2"></i>
+                                <span class="font-medium text-gray-700">Preferred Subjects</span>
+                            </div>
+                            <div id="profile-subjects" class="text-gray-800">Not set</div>
+                        </div>
+                        
+                        <div class="bg-teal-50 p-4 rounded-lg">
+                            <div class="flex items-center mb-2">
+                                <i class="fas fa-clock text-teal-600 mr-2"></i>
+                                <span class="font-medium text-gray-700">Available Times</span>
+                            </div>
+                            <div id="profile-times" class="text-gray-800">Not set</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Create Group Modal -->
+    <div id="create-group-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-lg p-8 max-w-md w-full">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-bold text-gray-800">Create Study Group</h3>
+                    <button onclick="closeCreateGroupModal()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+                </div>
+                
+                <form id="create-group-form" class="space-y-4">
+                    <input type="text" id="group-name" placeholder="Group Name" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <textarea id="group-description" placeholder="Group Description" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                    <input type="text" id="group-subject" placeholder="Subject" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <select id="group-privacy" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="false">Public</option>
+                        <option value="true">Private</option>
+                    </select>
+                    
+                    <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition-colors">Create Group</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Preferences Modal -->
+    <div id="edit-preferences-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-lg p-8 max-w-2xl w-full max-h-screen overflow-y-auto">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-bold text-gray-800">Edit Study Preferences</h3>
+                    <button onclick="closeEditPreferencesModal()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+                </div>
+                
+                <form id="edit-preferences-form" class="space-y-6">
+                    <!-- Grade Level -->
+                    <div>
+                        <h4 class="text-lg font-semibold text-gray-800 mb-3">Grade Level</h4>
+                        <div class="space-y-4">
+                            <!-- Elementary -->
+                            <div>
+                                <h5 class="font-medium text-gray-700 mb-2">Elementary</h5>
+                                <div class="grid grid-cols-2 md:grid-cols-3 gap-2">
+                                    <label class="flex items-center space-x-2 cursor-pointer">
+                                        <input type="radio" name="edit_grade_level" value="Elementary Grade 1" class="text-blue-600">
+                                        <span>Grade 1</span>
+                                    </label>
+                                    <label class="flex items-center space-x-2 cursor-pointer">
+                                        <input type="radio" name="edit_grade_level" value="Elementary Grade 2" class="text-blue-600">
+                                        <span>Grade 2</span>
+                                    </label>
+                                    <label class="flex items-center space-x-2 cursor-pointer">
+                                        <input type="radio" name="edit_grade_level" value="Elementary Grade 3" class="text-blue-600">
+                                        <span>Grade 3</span>
+                                    </label>
+                                    <label class="flex items-center space-x-2 cursor-pointer">
+                                        <input type="radio" name="edit_grade_level" value="Elementary Grade 4" class="text-blue-600">
+                                        <span>Grade 4</span>
+                                    </label>
+                                    <label class="flex items-center space-x-2 cursor-pointer">
+                                        <input type="radio" name="edit_grade_level" value="Elementary Grade 5" class="text-blue-600">
+                                        <span>Grade 5</span>
+                                    </label>
+                                    <label class="flex items-center space-x-2 cursor-pointer">
+                                        <input type="radio" name="edit_grade_level" value="Elementary Grade 6" class="text-blue-600">
+                                        <span>Grade 6</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- High School -->
+                            <div>
+                                <h5 class="font-medium text-gray-700 mb-2">High School</h5>
+                                <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+                                    <label class="flex items-center space-x-2 cursor-pointer">
+                                        <input type="radio" name="edit_grade_level" value="High School Grade 7" class="text-blue-600">
+                                        <span>Grade 7</span>
+                                    </label>
+                                    <label class="flex items-center space-x-2 cursor-pointer">
+                                        <input type="radio" name="edit_grade_level" value="High School Grade 8" class="text-blue-600">
+                                        <span>Grade 8</span>
+                                    </label>
+                                    <label class="flex items-center space-x-2 cursor-pointer">
+                                        <input type="radio" name="edit_grade_level" value="High School Grade 9" class="text-blue-600">
+                                        <span>Grade 9</span>
+                                    </label>
+                                    <label class="flex items-center space-x-2 cursor-pointer">
+                                        <input type="radio" name="edit_grade_level" value="High School Grade 10" class="text-blue-600">
+                                        <span>Grade 10</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Senior High School -->
+                            <div>
+                                <h5 class="font-medium text-gray-700 mb-2">Senior High School</h5>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <label class="flex items-center space-x-2 cursor-pointer">
+                                        <input type="radio" name="edit_grade_level" value="Senior High School Grade 11" class="text-blue-600">
+                                        <span>Grade 11</span>
+                                    </label>
+                                    <label class="flex items-center space-x-2 cursor-pointer">
+                                        <input type="radio" name="edit_grade_level" value="Senior High School Grade 12" class="text-blue-600">
+                                        <span>Grade 12</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- College -->
+                            <div>
+                                <h5 class="font-medium text-gray-700 mb-2">College</h5>
+                                <div class="grid grid-cols-2 md:grid-cols-5 gap-2">
+                                    <label class="flex items-center space-x-2 cursor-pointer">
+                                        <input type="radio" name="edit_grade_level" value="College 1st Year" class="text-blue-600">
+                                        <span>1st Year</span>
+                                    </label>
+                                    <label class="flex items-center space-x-2 cursor-pointer">
+                                        <input type="radio" name="edit_grade_level" value="College 2nd Year" class="text-blue-600">
+                                        <span>2nd Year</span>
+                                    </label>
+                                    <label class="flex items-center space-x-2 cursor-pointer">
+                                        <input type="radio" name="edit_grade_level" value="College 3rd Year" class="text-blue-600">
+                                        <span>3rd Year</span>
+                                    </label>
+                                    <label class="flex items-center space-x-2 cursor-pointer">
+                                        <input type="radio" name="edit_grade_level" value="College 4th Year" class="text-blue-600">
+                                        <span>4th Year</span>
+                                    </label>
+                                    <label class="flex items-center space-x-2 cursor-pointer">
+                                        <input type="radio" name="edit_grade_level" value="College 5th Year" class="text-blue-600">
+                                        <span>5th Year</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Grad School -->
+                            <div>
+                                <h5 class="font-medium text-gray-700 mb-2">Graduate School</h5>
+                                <div class="grid grid-cols-1 gap-2">
+                                    <label class="flex items-center space-x-2 cursor-pointer">
+                                        <input type="radio" name="edit_grade_level" value="Grad School" class="text-blue-600">
+                                        <span>Graduate School</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Personality Type -->
+                    <div>
+                        <h4 class="text-lg font-semibold text-gray-800 mb-3">Personality Type</h4>
+                        <div class="space-y-2">
+                            <label class="flex items-center space-x-3 cursor-pointer">
+                                <input type="radio" name="edit_personality_type" value="Extrovert" class="text-blue-600">
+                                <span>Extrovert - I enjoy group discussions and social learning</span>
+                            </label>
+                            <label class="flex items-center space-x-3 cursor-pointer">
+                                <input type="radio" name="edit_personality_type" value="Introvert" class="text-blue-600">
+                                <span>Introvert - I prefer quiet study sessions and one-on-one discussions</span>
+                            </label>
+                            <label class="flex items-center space-x-3 cursor-pointer">
+                                <input type="radio" name="edit_personality_type" value="Analytical" class="text-blue-600">
+                                <span>Analytical - I like detailed problem-solving and logical approaches</span>
+                            </label>
+                            <label class="flex items-center space-x-3 cursor-pointer">
+                                <input type="radio" name="edit_personality_type" value="Creative" class="text-blue-600">
+                                <span>Creative - I enjoy brainstorming and innovative thinking</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Learning Style -->
+                    <div>
+                        <h4 class="text-lg font-semibold text-gray-800 mb-3">Learning Style</h4>
+                        <div class="space-y-2">
+                            <label class="flex items-center space-x-3 cursor-pointer">
+                                <input type="radio" name="edit_learning_style" value="Visual" class="text-blue-600">
+                                <span>Visual - I learn best through diagrams, charts, and visual aids</span>
+                            </label>
+                            <label class="flex items-center space-x-3 cursor-pointer">
+                                <input type="radio" name="edit_learning_style" value="Auditory" class="text-blue-600">
+                                <span>Auditory - I learn best through listening and discussions</span>
+                            </label>
+                            <label class="flex items-center space-x-3 cursor-pointer">
+                                <input type="radio" name="edit_learning_style" value="Kinesthetic" class="text-blue-600">
+                                <span>Kinesthetic - I learn best through hands-on activities and practice</span>
+                            </label>
+                            <label class="flex items-center space-x-3 cursor-pointer">
+                                <input type="radio" name="edit_learning_style" value="Reading/Writing" class="text-blue-600">
+                                <span>Reading/Writing - I learn best through text and note-taking</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Subject Preferences -->
+                    <div>
+                        <h4 class="text-lg font-semibold text-gray-800 mb-3">Preferred Subjects</h4>
+                        <p class="text-sm text-gray-600 mb-3">Select all that apply:</p>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-2">
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="edit_preferred_subjects" value="Mathematics" class="text-blue-600">
+                                <span>Mathematics</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="edit_preferred_subjects" value="Physics" class="text-blue-600">
+                                <span>Physics</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="edit_preferred_subjects" value="Chemistry" class="text-blue-600">
+                                <span>Chemistry</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="edit_preferred_subjects" value="Biology" class="text-blue-600">
+                                <span>Biology</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="edit_preferred_subjects" value="Computer Science" class="text-blue-600">
+                                <span>Computer Science</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="edit_preferred_subjects" value="English Literature" class="text-blue-600">
+                                <span>English Literature</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="edit_preferred_subjects" value="History" class="text-blue-600">
+                                <span>History</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="edit_preferred_subjects" value="Economics" class="text-blue-600">
+                                <span>Economics</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="edit_preferred_subjects" value="Psychology" class="text-blue-600">
+                                <span>Psychology</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="edit_preferred_subjects" value="Art" class="text-blue-600">
+                                <span>Art</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Available Times -->
+                    <div>
+                        <h4 class="text-lg font-semibold text-gray-800 mb-3">Available Study Times</h4>
+                        <p class="text-sm text-gray-600 mb-3">Select all that apply:</p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="edit_available_times" value="Weekday Morning" class="text-blue-600">
+                                <span>Weekday Morning (6 AM - 12 PM)</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="edit_available_times" value="Weekday Afternoon" class="text-blue-600">
+                                <span>Weekday Afternoon (12 PM - 6 PM)</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="edit_available_times" value="Weekday Evening" class="text-blue-600">
+                                <span>Weekday Evening (6 PM - 10 PM)</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="edit_available_times" value="Weekday Night" class="text-blue-600">
+                                <span>Weekday Night (10 PM - 12 AM)</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="edit_available_times" value="Weekend Morning" class="text-blue-600">
+                                <span>Weekend Morning (6 AM - 12 PM)</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="edit_available_times" value="Weekend Afternoon" class="text-blue-600">
+                                <span>Weekend Afternoon (12 PM - 6 PM)</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="edit_available_times" value="Weekend Evening" class="text-blue-600">
+                                <span>Weekend Evening (6 PM - 10 PM)</span>
+                            </label>
+                            <label class="flex items-center space-x-2 cursor-pointer">
+                                <input type="checkbox" name="edit_available_times" value="Weekend Night" class="text-blue-600">
+                                <span>Weekend Night (10 PM - 12 AM)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end space-x-4 pt-4 border-t">
+                        <button type="button" onclick="closeEditPreferencesModal()" class="bg-gray-500 text-white px-6 py-2 rounded-lg hover:bg-gray-600 transition-colors">
+                            Cancel
+                        </button>
+                        <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                            Save Preferences
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success/Error Message -->
+    <div id="message" class="fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg hidden z-50">
+        <span id="message-text"></span>
+    </div>
+
+    <script>
+        // Helper functions for messages
+        function showSuccessMessage(message) {
+            const messageDiv = document.getElementById('message');
+            const messageText = document.getElementById('message-text');
+            messageDiv.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50';
+            messageText.textContent = message;
+            messageDiv.classList.remove('hidden');
+            
+            setTimeout(() => {
+                messageDiv.classList.add('hidden');
+            }, 3000);
+        }
+
+        function showErrorMessage(message) {
+            const messageDiv = document.getElementById('message');
+            const messageText = document.getElementById('message-text');
+            messageDiv.className = 'fixed top-4 right-4 bg-red-500 text-white px-6 py-3 rounded-lg shadow-lg z-50';
+            messageText.textContent = message;
+            messageDiv.classList.remove('hidden');
+            
+            setTimeout(() => {
+                messageDiv.classList.add('hidden');
+            }, 3000);
+        }
+    </script>
+
+    <script src="{{ url_for('static', filename='main.js') }}"></script>
+    <script>
+        // Dashboard specific JavaScript
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUserInfo();
+            loadStudyGroups();
+            setupMobileMenu();
+            setupCreateGroupForm();
+            setupWelcomeTransition();
+        });
+
+        function setupWelcomeTransition() {
+            // Show welcome message for 3 seconds, then transition to profile summary
+            setTimeout(() => {
+                const welcomeMessage = document.getElementById('welcome-message');
+                const profileSummary = document.getElementById('profile-summary');
+                
+                welcomeMessage.style.opacity = '0';
+                setTimeout(() => {
+                    welcomeMessage.classList.add('hidden');
+                    profileSummary.classList.remove('hidden');
+                    // Trigger reflow to ensure transition works
+                    profileSummary.offsetHeight;
+                    profileSummary.style.opacity = '1';
+                }, 1000);
+            }, 3000);
+        }
+
+        function setupMobileMenu() {
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            
+            mobileMenuButton.addEventListener('click', function() {
+                mobileMenu.classList.toggle('hidden');
+            });
+        }
+
+        function loadUserInfo() {
+            // Load user information from the server session
+            fetch('/api/user/current')
+                .then(response => {
+                    if (response.ok) {
+                        return response.json();
+                    } else {
+                        // If not authenticated, redirect to login
+                        window.location.href = '/';
+                        return;
+                    }
+                })
+                .then(user => {
+                    if (user) {
+                        document.getElementById('user-name').textContent = user.username;
+                        document.getElementById('mobile-user-name').textContent = user.username;
+                        document.getElementById('profile-name').textContent = user.full_name;
+                        document.getElementById('profile-email').textContent = user.email || 'user@email.com';
+                        document.getElementById('profile-username').value = user.username;
+                        document.getElementById('profile-fullname').value = user.full_name;
+
+                        
+                        // Display onboarding information
+                        document.getElementById('profile-grade').textContent = user.grade_level || 'Not set';
+                        document.getElementById('profile-personality').textContent = user.personality_type || 'Not set';
+                        document.getElementById('profile-learning').textContent = user.learning_style || 'Not set';
+                        
+                        // Populate header profile information
+                        document.getElementById('header-name').textContent = user.full_name;
+                        document.getElementById('header-email').textContent = user.email || 'user@email.com';
+                        document.getElementById('header-grade-value').textContent = user.grade_level || 'Not set';
+                        document.getElementById('header-personality-value').textContent = user.personality_type || 'Not set';
+                        document.getElementById('header-learning-value').textContent = user.learning_style || 'Not set';
+                        
+                        // Handle preferred subjects (JSON string)
+                        if (user.preferred_subjects) {
+                            try {
+                                const subjects = JSON.parse(user.preferred_subjects);
+                                if (Array.isArray(subjects) && subjects.length > 0) {
+                                    document.getElementById('profile-subjects').innerHTML = subjects.map(subject => 
+                                        `<span class="inline-block bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full mr-1 mb-1">${subject}</span>`
+                                    ).join('');
+                                                        } else {
+                            document.getElementById('profile-subjects').textContent = 'Not set';
+                        }
+                    } catch (e) {
+                        document.getElementById('profile-subjects').textContent = user.preferred_subjects || 'Not set';
+                    }
+                } else {
+                    document.getElementById('profile-subjects').textContent = 'Not set';
+                }
+                
+                // Handle available times (JSON string)
+                if (user.available_times) {
+                    try {
+                        const times = JSON.parse(user.available_times);
+                        if (Array.isArray(times) && times.length > 0) {
+                            document.getElementById('profile-times').innerHTML = times.map(time => 
+                                `<span class="inline-block bg-teal-100 text-teal-800 text-xs px-2 py-1 rounded-full mr-1 mb-1">${time}</span>`
+                            ).join('');
+                        } else {
+                            document.getElementById('profile-times').textContent = 'Not set';
+                        }
+                    } catch (e) {
+                        document.getElementById('profile-times').textContent = user.available_times || 'Not set';
+                    }
+                } else {
+                    document.getElementById('profile-times').textContent = 'Not set';
+                }
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading user info:', error);
+                    // If there's an error, redirect to login
+                    window.location.href = '/';
+                });
+        }
+
+        function loadStudyGroups() {
+            // Fetch study groups from the API
+            fetch('/api/groups')
+                .then(response => response.json())
+                .then(groups => {
+                    const groupsContainer = document.getElementById('groups-container');
+                    if (groups.length === 0) {
+                        groupsContainer.innerHTML = `
+                            <div class="col-span-full text-center py-8">
+                                <p class="text-gray-500 text-lg">No study groups available yet.</p>
+                                <p class="text-gray-400">Create your first study group to get started!</p>
+                            </div>
+                        `;
+                    } else {
+                        groupsContainer.innerHTML = groups.map(group => `
+                            <div class="bg-white p-6 rounded-lg shadow-md border">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="text-xl font-semibold text-gray-800">${group.name}</h3>
+                                    <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">Active</span>
+                                </div>
+                                <p class="text-gray-600 mb-4">${group.description || 'No description available'}</p>
+                                <div class="flex items-center justify-between text-sm text-gray-500">
+                                    <span>${group.member_count} members</span>
+                                    <span>${group.subject}</span>
+                                </div>
+                                <button onclick="joinGroupChat(${group.id})" class="w-full mt-4 bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition-colors">Join Chat</button>
+                            </div>
+                        `).join('');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading study groups:', error);
+                    const groupsContainer = document.getElementById('groups-container');
+                    groupsContainer.innerHTML = `
+                        <div class="col-span-full text-center py-8">
+                            <p class="text-red-500 text-lg">Error loading study groups.</p>
+                            <p class="text-gray-400">Please try refreshing the page.</p>
+                        </div>
+                    `;
+                });
+        }
+
+        function showCreateGroupModal() {
+            document.getElementById('create-group-modal').classList.remove('hidden');
+        }
+
+        function closeCreateGroupModal() {
+            document.getElementById('create-group-modal').classList.add('hidden');
+            // Reset form
+            document.getElementById('create-group-form').reset();
+        }
+
+        function updateProfile() {
+            // Update profile logic
+            showSuccessMessage('Profile updated successfully!');
+        }
+
+        // Add event listener for create group form
+        function setupCreateGroupForm() {
+            const createGroupForm = document.getElementById('create-group-form');
+            if (createGroupForm) {
+                createGroupForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    const formData = {
+                        name: document.getElementById('group-name').value,
+                        description: document.getElementById('group-description').value,
+                        subject: document.getElementById('group-subject').value,
+                        is_private: document.getElementById('group-privacy').value === 'true',
+                        max_members: 10
+                    };
+
+                    fetch('/api/groups', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(formData)
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.error) {
+                            showErrorMessage(data.error);
+                        } else {
+                            showSuccessMessage('Study group created successfully!');
+                            closeCreateGroupModal();
+                            loadStudyGroups(); // Refresh the groups list
+                        }
+                    })
+                    .catch(error => {
+                        showErrorMessage('Failed to create study group. Please try again.');
+                        console.error('Error:', error);
+                    });
+                });
+            }
+        }
+
+        function joinGroupChat(groupId) {
+            // Join study group
+            fetch(`/api/groups/${groupId}/join`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    showErrorMessage(data.error);
+                } else {
+                    showSuccessMessage('Successfully joined the study group!');
+                    // You can add logic here to open the chat or navigate to the group
+                }
+            })
+            .catch(error => {
+                showErrorMessage('Failed to join study group. Please try again.');
+                console.error('Error:', error);
+            });
+        }
+
+        function sendGroupMessage() {
+            // Send group message logic
+            const input = document.getElementById('chat-input');
+            if (input.value.trim()) {
+                // For now, just show a success message
+                // In a real implementation, you would send this to the selected group
+                showSuccessMessage('Message sent!');
+                input.value = '';
+            }
+        }
+
+        function loadAIMatches() {
+            const container = document.getElementById('ai-matches-container');
+            container.innerHTML = `
+                <div class="col-span-full text-center py-8">
+                    <i class="fas fa-spinner fa-spin text-4xl text-blue-600 mb-4"></i>
+                    <p class="text-gray-600">Finding your perfect study partners...</p>
+                </div>
+            `;
+            
+            fetch('/api/ai/match')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        showErrorMessage(data.error);
+                        return;
+                    }
+                    
+                    if (data.matches.length === 0) {
+                        container.innerHTML = `
+                            <div class="col-span-full text-center py-8">
+                                <i class="fas fa-search text-4xl text-gray-300 mb-4"></i>
+                                <p class="text-gray-500 text-lg">No matches found yet.</p>
+                                <p class="text-gray-400">More users will appear as they complete their profiles!</p>
+                            </div>
+                        `;
+                        return;
+                    }
+                    
+                    container.innerHTML = data.matches.map(match => `
+                        <div class="bg-white p-6 rounded-lg shadow-md border border-gray-200">
+                            <div class="flex items-center justify-between mb-4">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-12 h-12 bg-gradient-to-r from-purple-400 to-pink-400 rounded-full flex items-center justify-center">
+                                        <i class="fas fa-user text-white"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="text-lg font-semibold text-gray-800">${match.full_name}</h3>
+                                        <p class="text-sm text-gray-600">@${match.username}</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full font-medium">
+                                        ${match.compatibility_score}% Match
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="space-y-2 mb-4">
+                                <div class="flex items-center text-sm text-gray-600">
+                                    <i class="fas fa-graduation-cap mr-2 text-blue-500"></i>
+                                    <span>${match.grade_level}</span>
+                                </div>
+                                <div class="flex items-center text-sm text-gray-600">
+                                    <i class="fas fa-user mr-2 text-green-500"></i>
+                                    <span>${match.personality_type}</span>
+                                </div>
+                                <div class="flex items-center text-sm text-gray-600">
+                                    <i class="fas fa-brain mr-2 text-purple-500"></i>
+                                    <span>${match.learning_style}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <h4 class="text-sm font-medium text-gray-700 mb-2">Why you match:</h4>
+                                <div class="space-y-1">
+                                    ${match.matching_criteria.map(criteria => 
+                                        `<div class="text-xs text-gray-600 bg-gray-50 px-2 py-1 rounded">• ${criteria}</div>`
+                                    ).join('')}
+                                </div>
+                            </div>
+                            
+                            <button onclick="inviteToStudyGroup(${match.user_id})" class="w-full bg-purple-600 text-white py-2 rounded-lg hover:bg-purple-700 transition-colors text-sm">
+                                <i class="fas fa-plus mr-1"></i>Invite to Study Group
+                            </button>
+                        </div>
+                    `).join('');
+                })
+                .catch(error => {
+                    console.error('Error loading AI matches:', error);
+                    container.innerHTML = `
+                        <div class="col-span-full text-center py-8">
+                            <i class="fas fa-exclamation-triangle text-4xl text-red-300 mb-4"></i>
+                            <p class="text-red-500 text-lg">Error loading matches.</p>
+                            <p class="text-gray-400">Please try again later.</p>
+                        </div>
+                    `;
+                });
+        }
+
+        function inviteToStudyGroup(userId) {
+            // This would typically open a modal to select/create a study group
+            showSuccessMessage('Invitation sent! (Feature coming soon)');
+        }
+
+        function logout() {
+            // Call logout API and then redirect
+            fetch('/api/logout')
+                .then(response => response.json())
+                .then(data => {
+                    // Clear local storage and redirect to home
+                    localStorage.clear();
+                    window.location.href = '/';
+                })
+                .catch(error => {
+                    console.error('Logout error:', error);
+                    // Even if logout fails, redirect to home
+                    localStorage.clear();
+                    window.location.href = '/';
+                });
+        }
+
+        // Edit Preferences Functions
+        function showEditPreferencesModal() {
+            const modal = document.getElementById('edit-preferences-modal');
+            modal.classList.remove('hidden');
+            
+            // Load current user preferences into the form
+            loadCurrentPreferences();
+        }
+
+        function closeEditPreferencesModal() {
+            const modal = document.getElementById('edit-preferences-modal');
+            modal.classList.add('hidden');
+        }
+
+        function loadCurrentPreferences() {
+            // Fetch current user data and populate the form
+            fetch('/api/user/current')
+                .then(response => response.json())
+                .then(user => {
+                    if (user.error) {
+                        showErrorMessage('Error loading preferences');
+                        return;
+                    }
+                    
+                    // Set grade level
+                    if (user.grade_level) {
+                        const gradeRadio = document.querySelector(`input[name="edit_grade_level"][value="${user.grade_level}"]`);
+                        if (gradeRadio) gradeRadio.checked = true;
+                    }
+                    
+                    // Set personality type
+                    if (user.personality_type) {
+                        const personalityRadio = document.querySelector(`input[name="edit_personality_type"][value="${user.personality_type}"]`);
+                        if (personalityRadio) personalityRadio.checked = true;
+                    }
+                    
+                    // Set learning style
+                    if (user.learning_style) {
+                        const learningRadio = document.querySelector(`input[name="edit_learning_style"][value="${user.learning_style}"]`);
+                        if (learningRadio) learningRadio.checked = true;
+                    }
+                    
+                    // Set preferred subjects
+                    if (user.preferred_subjects) {
+                        try {
+                            const subjects = JSON.parse(user.preferred_subjects);
+                            subjects.forEach(subject => {
+                                const subjectCheckbox = document.querySelector(`input[name="edit_preferred_subjects"][value="${subject}"]`);
+                                if (subjectCheckbox) subjectCheckbox.checked = true;
+                            });
+                        } catch (e) {
+                            console.error('Error parsing preferred subjects:', e);
+                        }
+                    }
+                    
+                    // Set available times
+                    if (user.available_times) {
+                        try {
+                            const times = JSON.parse(user.available_times);
+                            times.forEach(time => {
+                                const timeCheckbox = document.querySelector(`input[name="edit_available_times"][value="${time}"]`);
+                                if (timeCheckbox) timeCheckbox.checked = true;
+                            });
+                        } catch (e) {
+                            console.error('Error parsing available times:', e);
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading preferences:', error);
+                    showErrorMessage('Error loading preferences');
+                });
+        }
+
+        function setupEditPreferencesForm() {
+            const editPreferencesForm = document.getElementById('edit-preferences-form');
+            if (editPreferencesForm) {
+                editPreferencesForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    // Collect form data
+                    const gradeLevel = document.querySelector('input[name="edit_grade_level"]:checked');
+                    const personalityType = document.querySelector('input[name="edit_personality_type"]:checked');
+                    const learningStyle = document.querySelector('input[name="edit_learning_style"]:checked');
+                    const selectedSubjects = document.querySelectorAll('input[name="edit_preferred_subjects"]:checked');
+                    const selectedTimes = document.querySelectorAll('input[name="edit_available_times"]:checked');
+                    
+                    // Validate required fields
+                    if (!gradeLevel || !personalityType || !learningStyle) {
+                        showErrorMessage('Please select grade level, personality type, and learning style');
+                        return;
+                    }
+                    
+                    if (selectedSubjects.length === 0) {
+                        showErrorMessage('Please select at least one preferred subject');
+                        return;
+                    }
+                    
+                    if (selectedTimes.length === 0) {
+                        showErrorMessage('Please select at least one available time');
+                        return;
+                    }
+                    
+                    const formData = {
+                        grade_level: gradeLevel.value,
+                        personality_type: personalityType.value,
+                        learning_style: learningStyle.value,
+                        preferred_subjects: Array.from(selectedSubjects).map(subject => subject.value),
+                        available_times: Array.from(selectedTimes).map(time => time.value)
+                    };
+                    
+                    // Send update request
+                    fetch('/api/user/preferences', {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(formData)
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.error) {
+                            showErrorMessage(data.error);
+                        } else {
+                            showSuccessMessage('Preferences updated successfully!');
+                            closeEditPreferencesModal();
+                            loadUserInfo(); // Refresh the profile display
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error updating preferences:', error);
+                        showErrorMessage('Failed to update preferences. Please try again.');
+                    });
+                });
+            }
+        }
+
+        // Initialize edit preferences form when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            setupEditPreferencesForm();
+            setupAIChat();
+        });
+
+        // AI Study Assistant Functions
+        function setupAIChat() {
+            const aiChatInput = document.getElementById('ai-chat-input');
+            if (aiChatInput) {
+                aiChatInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        sendAIMessage();
+                    }
+                });
+            }
+        }
+
+        function sendAIMessage() {
+            const aiChatInput = document.getElementById('ai-chat-input');
+            const aiChatMessages = document.getElementById('ai-chat-messages');
+            
+            if (!aiChatInput || !aiChatMessages) return;
+            
+            const message = aiChatInput.value.trim();
+            if (!message) return;
+            
+            // Add user message to chat
+            addAIMessage('user', message);
+            aiChatInput.value = '';
+            
+            // Show typing indicator
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'flex items-start mb-4';
+            typingDiv.innerHTML = `
+                <div class="w-8 h-8 rounded-full bg-blue-200 mr-3 flex-shrink-0 flex items-center justify-center">
+                    <i class="fas fa-robot text-blue-600"></i>
+                </div>
+                <div class="flex-1">
+                    <div class="bg-blue-100 px-4 py-2 rounded-lg text-sm">
+                        <i class="fas fa-spinner fa-spin mr-2"></i>AI is thinking...
+                    </div>
+                </div>
+            `;
+            aiChatMessages.appendChild(typingDiv);
+            aiChatMessages.scrollTop = aiChatMessages.scrollHeight;
+            
+            // Send message to AI
+            fetch('/api/ai/assistant', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    message: message,
+                    subject: 'general'
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                // Remove typing indicator
+                aiChatMessages.removeChild(typingDiv);
+                
+                if (data.error) {
+                    addAIMessage('ai', 'Sorry, I encountered an error. Please try again.');
+                } else {
+                    addAIMessage('ai', data.response);
+                }
+            })
+            .catch(error => {
+                // Remove typing indicator
+                aiChatMessages.removeChild(typingDiv);
+                addAIMessage('ai', 'Sorry, I\'m having trouble connecting. Please try again.');
+                console.error('AI Assistant error:', error);
+            });
+        }
+
+        function askAIQuestion(question) {
+            const aiChatInput = document.getElementById('ai-chat-input');
+            if (aiChatInput) {
+                aiChatInput.value = question;
+                sendAIMessage();
+            }
+        }
+
+        function addAIMessage(sender, message) {
+            const aiChatMessages = document.getElementById('ai-chat-messages');
+            if (!aiChatMessages) return;
+            
+            // Clear initial message if it exists
+            if (aiChatMessages.children.length === 1 && aiChatMessages.children[0].classList.contains('text-center')) {
+                aiChatMessages.innerHTML = '';
+            }
+            
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'flex items-start mb-4';
+            
+            if (sender === 'user') {
+                messageDiv.innerHTML = `
+                    <div class="flex-1 text-right">
+                        <div class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm inline-block max-w-xs">
+                            ${message}
+                        </div>
+                    </div>
+                    <div class="w-8 h-8 rounded-full bg-blue-600 ml-3 flex-shrink-0 flex items-center justify-center">
+                        <i class="fas fa-user text-white text-xs"></i>
+                    </div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="w-8 h-8 rounded-full bg-blue-200 mr-3 flex-shrink-0 flex items-center justify-center">
+                        <i class="fas fa-robot text-blue-600"></i>
+                    </div>
+                    <div class="flex-1">
+                        <div class="bg-gray-100 px-4 py-2 rounded-lg text-sm">
+                            ${message}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            aiChatMessages.appendChild(messageDiv);
+            aiChatMessages.scrollTop = aiChatMessages.scrollHeight;
+        }
+
+        function loadAIConversationHistory() {
+            fetch('/api/ai/conversations')
+                .then(response => response.json())
+                .then(conversations => {
+                    const aiChatMessages = document.getElementById('ai-chat-messages');
+                    if (!aiChatMessages || conversations.length === 0) return;
+                    
+                    // Clear initial message
+                    aiChatMessages.innerHTML = '';
+                    
+                    // Add recent conversations (last 5)
+                    const recentConversations = conversations.slice(0, 5);
+                    recentConversations.reverse(); // Show in chronological order
+                    
+                    recentConversations.forEach(conv => {
+                        addAIMessage('user', conv.message);
+                        addAIMessage('ai', conv.response);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error loading AI conversation history:', error);
+                });
+        }
+    </script>
+</body>
+</html>
+
